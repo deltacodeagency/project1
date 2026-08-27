@@ -128,11 +128,31 @@ const getDefaultUsers = (): User[] => [
 ];
 
 const readStoredCollection = <T,>(key: string, fallback: T): T => {
+  // The custom local login flow does not use a Better Auth session cookie.
+  // Keep only the current user's identity across browser restarts; all
+  // inventory collections remain Neon-backed and are loaded from the API.
+  if (typeof window !== 'undefined' && key === 'ims_current_user') {
+    try {
+      const stored = window.localStorage.getItem(key);
+      return stored ? (JSON.parse(stored) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   return fallback;
 };
 
 const writeStoredCollection = <T,>(key: string, value: T) => {
-  // Persistence is handled by the Neon API, not browser storage.
+  if (typeof window !== 'undefined' && key === 'ims_current_user') {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.error('Unable to persist current user:', error);
+    }
+  }
+  // Persistence for inventory collections is handled by the Neon API, not
+  // browser storage.
 };
 
 // Local browser data belonged to the previous storage backend. Clear it once
