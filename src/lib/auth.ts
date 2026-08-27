@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { sendEmail } from "./email.ts";
-import prisma from "./prisma.ts";
+import prisma from "./server-prisma.ts";
 import { passwordSchema } from "./validation.ts";
 
 const authBaseURL = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/$/, "");

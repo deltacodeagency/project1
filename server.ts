@@ -1,27 +1,17 @@
 import express from 'express';
 import 'dotenv/config';
-import { createRequire } from 'node:module';
 import { randomInt, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import bcrypt from 'bcrypt';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './src/lib/auth.ts';
 import { sendEmail } from './src/lib/email.ts';
-
-const require = createRequire(import.meta.url);
-const { PrismaClient } = require('./src/generated/prisma');
-const { PrismaPg } = require('@prisma/adapter-pg');
-const bcrypt = require('bcrypt');
+import prisma from './src/lib/server-prisma.ts';
 
 const app = express();
 const port = Number(process.env.API_PORT || 3003);
 const localUploadDirectory = path.join(process.cwd(), 'public', 'uploads', 'images');
-
-const globalForPrisma = globalThis;
-const prisma = globalForPrisma.__prisma || new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
-if (process.env.NODE_ENV !== 'production') globalForPrisma.__prisma = prisma;
 
 // Better Auth must receive the OAuth request and callback before the API routes.
 // The Vite dev server proxies this public path to this backend on port 3003.
