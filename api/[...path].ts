@@ -92,7 +92,7 @@ app.post('/api/upload/image', async (req, res) => {
 
 app.get('/api/health', async (_req, res) => {
   try {
-    const [identity] = await prisma.$queryRaw`SELECT current_database()::text AS database, current_schema()::text AS schema`;
+    const [identity] = await prisma.$queryRaw<Array<{ database: string; schema: string }>>`SELECT current_database()::text AS database, current_schema()::text AS schema`;
     res.json({ ok: true, service: 'pos-prisma-sync', database: identity.database, schema: identity.schema, time: new Date().toISOString() });
   } catch (error) {
     res.status(503).json({ ok: false, service: 'pos-prisma-sync', error: error?.message || 'Database unavailable' });
